@@ -297,6 +297,8 @@
 
 .budget-overview-heading {
   margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between
 }
 
 .budget-overview-heading h3 {
@@ -375,13 +377,18 @@
 .budget-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: #2563eb;
+  background: #166564;
   transition: width 0.25s ease;
 }
 
 .budget-progress-fill--exceeded {
   background: #dc2626;
 }
+
+.budget-progress-fill--warning {
+    background-color: #eab308;
+}
+
 
 .budget-no-budget-message {
   margin-top: 16px !important;
@@ -441,6 +448,7 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
+    width: 640px;
 }
 
 .budget-form-header {
@@ -804,6 +812,11 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
+.category-budget-search-icon {
+  position: relative;
+  color: #94a3b8;
+}
+
 .category-budget-search-field input {
   flex: 1;
   min-width: 0;
@@ -846,4 +859,777 @@
   .category-budget-search-field {
     max-width: 100%;
   }
+}
+
+
+/* =====================================================
+   MEMBER BUDGETS - LAYOUT
+===================================================== */
+
+.member-budgets-content,
+.budget-section:has(.member-budget-card-grid) {
+    width: 100%;
+    min-width: 0;
+    margin-top: 24px;
+}
+
+.member-budgets-content .budget-section-heading,
+.budget-section:has(.member-budget-card-grid) > .budget-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.member-budgets-content .budget-section-heading h2,
+.budget-section:has(.member-budget-card-grid) > .budget-section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.member-budgets-content .budget-section-heading p,
+.budget-section:has(.member-budget-card-grid) > .budget-section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   MEMBER BUDGETS - BUTTONS
+===================================================== */
+
+.member-budgets-content .budget-primary-button,
+.budget-section:has(.member-budget-card-grid) .budget-primary-button,
+.member-budget-form-actions .budget-primary-button,
+.member-budget-form-actions .budget-secondary-button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.member-budgets-content .budget-primary-button,
+.budget-section:has(.member-budget-card-grid) .budget-primary-button,
+.member-budget-form-actions .budget-primary-button {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.member-budgets-content .budget-primary-button:hover,
+.budget-section:has(.member-budget-card-grid) .budget-primary-button:hover,
+.member-budget-form-actions .budget-primary-button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.member-budget-form-actions .budget-secondary-button {
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+
+.member-budget-form-actions .budget-secondary-button:hover {
+    background: #f1f5f9;
+}
+
+/* =====================================================
+   MEMBER BUDGETS - FORM
+===================================================== */
+
+.member-budget-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 0 28px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.member-budget-form h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.member-budget-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.member-budget-form-field label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.member-budget-form-field select,
+.member-budget-form-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.member-budget-form-field select:focus,
+.member-budget-form-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.member-budget-form-field select:disabled {
+    color: #64748b;
+    background: #f8fafc;
+    cursor: not-allowed;
+}
+
+.member-budget-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+/* =====================================================
+   MEMBER BUDGETS - EMPTY STATE
+===================================================== */
+
+.member-budget-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 170px;
+    padding: 32px 20px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+}
+
+.member-budget-empty h3 {
+    margin: 0;
+    color: #334155;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.member-budget-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   MEMBER BUDGETS - CARDS
+===================================================== */
+
+.member-budget-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+/* Error message */
+
+.member-budgets-content .budget-error-message,
+.budget-section:has(.member-budget-card-grid) .budget-error-message {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* =====================================================
+   RESPONSIVE LAYOUT
+===================================================== */
+
+@media (max-width: 1100px) {
+    .member-budget-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .budget-section:has(> .budget-section-heading) .member-budget-form-field {
+      margin-bottom: 5px;
+    }
+
+    .member-budgets-content,
+    .budget-section:has(.member-budget-card-grid) {
+        margin-top: 18px;
+    }
+
+    .member-budgets-content .budget-section-heading,
+    .budget-section:has(.member-budget-card-grid) > .budget-section-heading {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .member-budgets-content .budget-section-heading .budget-primary-button,
+    .budget-section:has(.member-budget-card-grid) > .budget-section-heading .budget-primary-button {
+        width: 100%;
+    }
+
+    .member-budget-form {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .member-budget-form h3,
+    .member-budget-form-actions {
+        grid-column: 1;
+    }
+
+    .member-budget-form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .member-budget-form-actions button {
+        width: 100%;
+    }
+
+    .member-budget-amounts {
+        gap: 8px;
+    }
+
+    .member-budget-amounts > div {
+        padding: 10px 8px;
+    }
+
+    .member-budget-amounts span {
+        font-size: 11px;
+    }
+
+    .member-budget-amounts strong {
+        font-size: 13px;
+    }
+
+    .member-budget-empty {
+        min-height: 140px;
+        padding: 24px 16px;
+    }
+}
+
+
+/* =====================================================
+   MEMBER CATEGORY BUDGETS - SECTION LAYOUT
+===================================================== */
+
+.budget-section:has(> .budget-section-heading) {
+    width: 100%;
+    min-width: 0;
+    margin-top: 24px;
+}
+
+.budget-section:has(> .budget-section-heading) > .budget-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.budget-section:has(> .budget-section-heading) > .budget-section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.budget-section:has(> .budget-section-heading) > .budget-section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Add Category Budget button */
+
+.budget-section:has(> .budget-section-heading) > .budget-section-heading > button {
+    min-height: 42px;
+    padding: 10px 18px;
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.budget-section:has(> .budget-section-heading) > .budget-section-heading > button:hover {
+    background: #1d4ed8;
+}
+
+/* =====================================================
+   MEMBER CATEGORY BUDGETS - FORM
+===================================================== */
+
+.budget-section:has(> .budget-section-heading) .member-budget-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 0 28px;
+    padding: 24px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 10px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-field label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-field select,
+.budget-section:has(> .budget-section-heading) .member-budget-form-field input {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-field select:focus,
+.budget-section:has(> .budget-section-heading) .member-budget-form-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-actions button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-actions .budget-primary-button {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-form-actions .budget-secondary-button {
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+
+/* =====================================================
+   MEMBER CATEGORY BUDGETS - EMPTY STATE
+===================================================== */
+
+.budget-section:has(> .budget-section-heading) .member-budget-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    margin-top: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   MEMBER CATEGORY BUDGETS - CARDS
+===================================================== */
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card {
+    min-width: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-header h3 {
+    margin: 0 0 5px;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-actions button {
+    min-height: 34px;
+    padding: 6px 11px;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-card-actions button:last-child {
+    color: #dc2626;
+    background: #fff7f7;
+    border-color: #fecaca;
+}
+
+/* Amount summary */
+
+.budget-section:has(> .budget-section-heading) .member-budget-amounts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-amounts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 13px 11px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-amounts span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-amounts strong {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Progress bar */
+
+.budget-section:has(> .budget-section-heading) .member-budget-progress-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 999px;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-progress-fill--warning {
+    background: #f59e0b;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-progress-fill--exceeded {
+    background: #dc2626;
+}
+
+.budget-section:has(> .budget-section-heading) .member-budget-percentage {
+    margin: 10px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Error message */
+
+.budget-section:has(> .budget-section-heading) .budget-error-message {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+    .budget-section:has(> .budget-section-heading) .member-budget-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .budget-section:has(> .budget-section-heading) > .budget-section-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .budget-section:has(> .budget-section-heading) > .budget-section-heading > button {
+        width: 100%;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-form-actions {
+        grid-column: 1;
+        flex-direction: column;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-form-actions button {
+        width: 100%;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-card {
+        padding: 17px;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-card-header {
+        flex-direction: column;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-card-actions button {
+        flex: 1;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-amounts {
+        gap: 8px;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-amounts > div {
+        padding: 10px 8px;
+    }
+
+    .budget-section:has(> .budget-section-heading) .member-budget-amounts strong {
+        font-size: 13px;
+    }
+}
+
+
+/* TEMPORARY TEST: member category accordion */
+
+.member-category-accordion-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+}
+
+.member-category-accordion {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    border: 1px solid #dbeafe !important;
+    border-radius: 12px !important;
+}
+
+.member-category-accordion-trigger {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 20px !important;
+    background: #ffffff !important;
+    border: none !important;
+    text-align: left !important;
+    cursor: pointer !important;
+}
+
+.member-category-accordion-identity {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+.member-category-accordion-summary {
+    display: flex !important;
+    align-items: center !important;
+    gap: 20px !important;
+}
+
+.member-category-accordion-summary > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.member-category-accordion-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding: 18px !important;
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+.member-category-progress-track {
+    height: 9px !important;
+    overflow: hidden !important;
+    background: #e2e8f0 !important;
+    border-radius: 999px !important;
+}
+
+.member-category-progress-fill {
+    height: 100% !important;
+    border-radius: inherit !important;
+}
+
+.member-category-progress-fill.within-budget {
+    background: #16a34a !important;
+}
+
+.member-category-progress-fill.near-limit {
+    background: #d97706 !important;
+}
+
+.member-category-progress-fill.exceeded {
+    background: #dc2626 !important;
+}
+
+.member-category-status-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-top: 12px !important;
+}
+
+@media (max-width: 640px) {
+    .member-category-accordion-trigger {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+    }
+
+    .member-category-accordion-summary {
+        justify-content: space-between !important;
+        width: 100% !important;
+    }
+}
+
+.member-category-chevron {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid #64748b;
+    border-bottom: 2px solid #64748b;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    margin: 0 5px 5px 4px;
+}
+
+.member-category-chevron.is-open {
+    transform: rotate(225deg);
+    margin-bottom: 0;
 }

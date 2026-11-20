@@ -1,6 +1,6 @@
 
 import { supabase } from "../lib/supabase";
-
+import type { GroupMember } from "../types/member";
 /* =====================================================
    TYPES
 ===================================================== */
@@ -400,3 +400,445 @@ export async function deleteCategoryBudget(
   }
 }
 
+/* =========================================
+   MEMBER BUDGET TYPES
+========================================= */
+
+export type MemberMonthlyBudget = {
+  id: string;
+  group_id: string;
+  member_id: string;
+  budget_month: string;
+  budget_amount: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MemberCategoryBudget = {
+  id: string;
+  group_id: string;
+  member_id: string;
+  category_id: string;
+  budget_month: string;
+  budget_amount: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/* =========================================
+   MEMBER BUDGET VIEW TYPES
+========================================= */
+
+export type MemberMonthlyBudgetView = {
+  budget: MemberMonthlyBudget;
+  member: GroupMember;
+  spent: number;
+  percentage: number;
+};
+
+export type MemberCategoryBudgetView = {
+  budget: MemberCategoryBudget;
+  member: GroupMember;
+  category: {
+    id: string;
+    name: string;
+  };
+  spent: number;
+  percentage: number;
+};
+
+/* =========================================
+   MEMBER BUDGET LOADING FUNCTIONS
+========================================= */
+
+/**
+ * Load monthly budgets for members of a Cash Book.
+ */
+export async function loadMemberMonthlyBudgets(
+  groupId: string,
+  budgetMonth: string
+): Promise<MemberMonthlyBudget[]> {
+  const { data, error } = await supabase
+    .from("member_monthly_budgets")
+    .select("*")
+    .eq("group_id", groupId)
+    .eq("budget_month", budgetMonth)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(
+      "Unable to load member monthly budgets.",
+      error
+    );
+
+    throw new Error(
+      "Unable to load member monthly budgets."
+    );
+  }
+
+  return (data ?? []).map((item) => ({
+    ...item,
+    budget_amount: Number(item.budget_amount),
+  })) as MemberMonthlyBudget[];
+}
+
+/**
+ * Load category-wise budgets for members.
+ */
+export async function loadMemberCategoryBudgets(
+  groupId: string,
+  budgetMonth: string
+): Promise<MemberCategoryBudget[]> {
+  const { data, error } = await supabase
+    .from("member_category_budgets")
+    .select("*")
+    .eq("group_id", groupId)
+    .eq("budget_month", budgetMonth)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(
+      "Unable to load member category budgets.",
+      error
+    );
+
+    throw new Error(
+      "Unable to load member category budgets."
+    );
+  }
+
+  return (data ?? []).map((item) => ({
+    ...item,
+    budget_amount: Number(item.budget_amount),
+  })) as MemberCategoryBudget[];
+}
+
+/* =========================================
+   MEMBER SPENDING TYPES
+========================================= */
+
+export type MemberMonthlySpending = Record<
+  string,
+  number
+>;
+
+export type MemberCategorySpending = Record<
+  string,
+  number
+>;
+
+/**
+ * Get the beginning and end of a budget month.
+ *
+ * The end date is exclusive, so transactions
+ * on the first day of the next month are excluded.
+ */
+function getMemberBudgetDateRange(
+  budgetMonth: string
+) {
+  const startDate = `${budgetMonth}T00:00:00.000Z`;
+
+  const nextMonth = new Date(
+    `${budgetMonth}T00:00:00.000Z`
+  );
+
+  nextMonth.setUTCMonth(
+    nextMonth.getUTCMonth() + 1
+  );
+
+  return {
+    startDate,
+    endDate: nextMonth.toISOString(),
+  };
+}
+
+/**
+ * Load monthly cash-out spending grouped by member.
+ *
+ * Result example:
+ * {
+ *   "member-id-1": 2500,
+ *   "member-id-2": 1800
+ * }
+ */
+export async function loadMemberMonthlySpending(
+  groupId: string,
+  budgetMonth: string
+): Promise<MemberMonthlySpending> {
+  const { startDate, endDate } =
+    getMemberBudgetDateRange(budgetMonth);
+
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("member_id, amount")
+    .eq("group_id", groupId)
+    .eq("entry_type", "cash_out")
+    .is("deleted_at", null)
+    .gte("transaction_at", startDate)
+    .lt("transaction_at", endDate);
+
+  if (error) {
+    console.error(
+      "Unable to load member monthly spending.",
+      error
+    );
+
+    throw new Error(
+      "Unable to load member monthly spending."
+    );
+  }
+
+  const spending: MemberMonthlySpending = {};
+
+  for (const transaction of data ?? []) {
+    if (!transaction.member_id) {
+      continue;
+    }
+
+    const memberId = transaction.member_id;
+
+    spending[memberId] =
+      (spending[memberId] ?? 0) +
+      Number(transaction.amount);
+  }
+
+  return spending;
+}
+
+/**
+ * Load category-wise cash-out spending grouped
+ * by member and category.
+ *
+ * Key format: memberId:categoryId
+ *
+ * Example:
+ * {
+ *   "member-id-1:category-id-1": 500,
+ *   "member-id-1:category-id-2": 750
+ * }
+ */
+export async function loadMemberCategorySpending(
+  groupId: string,
+  budgetMonth: string
+): Promise<MemberCategorySpending> {
+  const { startDate, endDate } =
+    getMemberBudgetDateRange(budgetMonth);
+
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("member_id, category_id, amount")
+    .eq("group_id", groupId)
+    .eq("entry_type", "cash_out")
+    .is("deleted_at", null)
+    .gte("transaction_at", startDate)
+    .lt("transaction_at", endDate);
+
+  if (error) {
+    console.error(
+      "Unable to load member category spending.",
+      error
+    );
+
+    throw new Error(
+      "Unable to load member category spending."
+    );
+  }
+
+  const spending: MemberCategorySpending = {};
+
+  for (const transaction of data ?? []) {
+    if (
+      !transaction.member_id ||
+      !transaction.category_id
+    ) {
+      continue;
+    }
+
+    const key =
+      `${transaction.member_id}:${transaction.category_id}`;
+
+    spending[key] =
+      (spending[key] ?? 0) +
+      Number(transaction.amount);
+  }
+
+  return spending;
+}
+
+/* =========================================
+   MEMBER MONTHLY BUDGET CRUD
+========================================= */
+
+export async function createMemberMonthlyBudget(
+  groupId: string,
+  memberId: string,
+  budgetMonth: string,
+  budgetAmount: number
+): Promise<MemberMonthlyBudget> {
+  if (!Number.isFinite(budgetAmount) || budgetAmount <= 0) {
+    throw new Error("Budget amount must be greater than zero.");
+  }
+
+  const { data: authData, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error("Unable to determine the logged in user.");
+  }
+
+  const { data, error } = await supabase
+    .from("member_monthly_budgets")
+    .insert({
+      group_id: groupId,
+      member_id: memberId,
+      budget_month: budgetMonth,
+      budget_amount: budgetAmount,
+      created_by: authData.user.id,
+    })
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    console.error("Unable to create member monthly budget.", error);
+    throw new Error(error?.message ?? "Unable to create member monthly budget.");
+  }
+
+  return {
+    ...data,
+    budget_amount: Number(data.budget_amount),
+  } as MemberMonthlyBudget;
+}
+
+export async function updateMemberMonthlyBudget(
+  budgetId: string,
+  budgetAmount: number
+): Promise<MemberMonthlyBudget> {
+  if (!Number.isFinite(budgetAmount) || budgetAmount <= 0) {
+    throw new Error("Budget amount must be greater than zero.");
+  }
+
+  const { data, error } = await supabase
+    .from("member_monthly_budgets")
+    .update({
+      budget_amount: budgetAmount,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", budgetId)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    console.error("Unable to update member monthly budget.", error);
+    throw new Error(error?.message ?? "Unable to update member monthly budget.");
+  }
+
+  return {
+    ...data,
+    budget_amount: Number(data.budget_amount),
+  } as MemberMonthlyBudget;
+}
+
+export async function deleteMemberMonthlyBudget(
+  budgetId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from("member_monthly_budgets")
+    .delete()
+    .eq("id", budgetId);
+
+  if (error) {
+    console.error("Unable to delete member monthly budget.", error);
+    throw new Error(error.message);
+  }
+}
+
+/* =========================================
+   MEMBER CATEGORY BUDGET CRUD
+========================================= */
+
+export async function createMemberCategoryBudget(
+  groupId: string,
+  memberId: string,
+  categoryId: string,
+  budgetMonth: string,
+  budgetAmount: number
+): Promise<MemberCategoryBudget> {
+  if (!Number.isFinite(budgetAmount) || budgetAmount <= 0) {
+    throw new Error("Budget amount must be greater than zero.");
+  }
+
+  const { data: authData, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error("Unable to determine the logged in user.");
+  }
+
+  const { data, error } = await supabase
+    .from("member_category_budgets")
+    .insert({
+      group_id: groupId,
+      member_id: memberId,
+      category_id: categoryId,
+      budget_month: budgetMonth,
+      budget_amount: budgetAmount,
+      created_by: authData.user.id,
+    })
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    console.error("Unable to create member category budget.", error);
+    throw new Error(error?.message ?? "Unable to create member category budget.");
+  }
+
+  return {
+    ...data,
+    budget_amount: Number(data.budget_amount),
+  } as MemberCategoryBudget;
+}
+
+export async function updateMemberCategoryBudget(
+  budgetId: string,
+  budgetAmount: number
+): Promise<MemberCategoryBudget> {
+  if (!Number.isFinite(budgetAmount) || budgetAmount <= 0) {
+    throw new Error("Budget amount must be greater than zero.");
+  }
+
+  const { data, error } = await supabase
+    .from("member_category_budgets")
+    .update({
+      budget_amount: budgetAmount,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", budgetId)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    console.error("Unable to update member category budget.", error);
+    throw new Error(error?.message ?? "Unable to update member category budget.");
+  }
+
+  return {
+    ...data,
+    budget_amount: Number(data.budget_amount),
+  } as MemberCategoryBudget;
+}
+
+export async function deleteMemberCategoryBudget(
+  budgetId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from("member_category_budgets")
+    .delete()
+    .eq("id", budgetId);
+
+  if (error) {
+    console.error("Unable to delete member category budget.", error);
+    throw new Error(error.message);
+  }
+}
