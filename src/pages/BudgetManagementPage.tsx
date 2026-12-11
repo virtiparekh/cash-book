@@ -26,7 +26,7 @@ function BudgetManagementPage() {
     } = useCashBook();
 
     const [activeTab, setActiveTab] =
-        useState<BudgetTab>("monthly");
+        useState<BudgetTab>("membersMonthly");
 
     const today = new Date();
 
@@ -87,8 +87,8 @@ function BudgetManagementPage() {
 
     const [expandedMemberBudgetId, setExpandedMemberBudgetId] = useState<string | null>(null);
     /* =========================================
-   MEMBER BUDGET STATE
-========================================= */
+        MEMBER BUDGET STATE
+    ========================================= */
 
     const [groupMembers, setGroupMembers] =
         useState<GroupMemberOption[]>([]);
@@ -747,11 +747,30 @@ function BudgetManagementPage() {
                 </div>
             )}
 
+            <div className="budget-month-selector">
+                <label htmlFor="budget-month">
+                    Select month
+                </label>
+
+                <input
+                    id="budget-month"
+                    type="month"
+                    value={selectedMonth.slice(0, 7)}
+                    onChange={(event) => {
+                        const value = event.target.value;
+
+                        if (value) {
+                            setSelectedMonth(`${value}-01`);
+                        }
+                    }}
+                />
+            </div>
+
             {selectedCashBook && (
                 <>
                     <div className="budget-management-tabs">
 
-                        <button
+                        {/* <button
                             type="button"
                             className={`budget-management-tab ${activeTab === "monthly"
                                 ? "budget-management-tab--active"
@@ -760,9 +779,9 @@ function BudgetManagementPage() {
                             onClick={() => setActiveTab("monthly")}
                         >
                             Monthly Budget
-                        </button>
+                        </button> */}
 
-                        <button
+                        {/* <button
                             type="button"
                             className={`budget-management-tab ${activeTab === "categories"
                                 ? "budget-management-tab--active"
@@ -771,25 +790,27 @@ function BudgetManagementPage() {
                             onClick={() => setActiveTab("categories")}
                         >
                             Category Budgets
-                        </button>
+                        </button> */}
 
                         <button
                             className={`budget-management-tab ${activeTab === "membersMonthly" ? "budget-management-tab--active" : ""}`}
                             onClick={() => setActiveTab("membersMonthly")}
                         >
-                            Member Monthly Budgets
+                            Monthly Budgets
                         </button>
 
                         <button
                             className={`budget-management-tab ${activeTab === "membersCategories" ? "budget-management-tab--active" : ""}`}
                             onClick={() => setActiveTab("membersCategories")}
                         >
-                            Member Category Budgets
+                            Category Budgets
                         </button>
 
                     </div>
 
                     <div className="budget-management-tab-content">
+
+                    {/*  We are only using 3rd and 4th tab */}
 
                         {activeTab === "monthly" && (
                             <section className="monthly-budget-section">
@@ -1069,7 +1090,7 @@ function BudgetManagementPage() {
                                     )}
                                 </div>
 
-                                {/* Category Budget Search */}
+
                                 <div className="category-budget-search">
                                     <div className="category-budget-search-field">
                                         <FaSearch
